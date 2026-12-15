@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis cortes</title>
+<meta name="claude:search" content="Aplicación para barberos: registra cada servicio (corte, corte y barba, barba) con un toque, permite sumar propina y muestra cuántos cortes y cuánto dinero llevas hoy, con historial por día. Funciona en el iPhone y se puede agregar a la pantalla de inicio. Similar a una caja diaria.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis cortes">
+<style>
+:root{--bg:#f4f4f2;--card:#fff;--tx:#1a1a1a;--mut:#777;--ac:#111;--act:#fff;--ln:#e3e3e0;--tp:#1a8a4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101012;--card:#1c1c1f;--tx:#f2f2f2;--mut:#9a9a9f;--ac:#f2f2f2;--act:#111;--ln:#2e2e33;--tp:#4cd080}}
+:root[data-theme="dark"]{--bg:#101012;--card:#1c1c1f;--tx:#f2f2f2;--mut:#9a9a9f;--ac:#f2f2f2;--act:#111;--ln:#2e2e33;--tp:#4cd080}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:15px;font-weight:600;color:var(--mut);margin:4px 0 12px;text-transform:capitalize}
+.sum{background:var(--ac);color:var(--act);border-radius:20px;padding:20px;display:flex;justify-content:space-between;align-items:flex-end}
+.sum b{display:block;font-size:48px;line-height:1}
+.sum span{font-size:13px;opacity:.7}
+.sum .r{text-align:right}.sum .r b{font-size:30px}
+.sub{display:flex;justify-content:space-around;color:var(--mut);font-size:14px;margin:8px 0 0}
+h2{font-size:14px;color:var(--mut);margin:20px 0 8px;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:999px;padding:9px 16px;font-size:16px;font-weight:600}
+.chip.on{background:var(--tp);border-color:var(--tp);color:#fff}
+.chips input{width:96px;padding:9px 12px;border-radius:999px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 14px}
+.grid button{position:relative;padding:18px 6px;border:0;border-radius:16px;background:var(--card);color:var(--tx);box-shadow:0 1px 0 var(--ln);display:flex;flex-direction:column;gap:2px}
+.grid button:active{transform:scale(.97);background:var(--ln)}
+.nm{font-size:16px;font-weight:600}.pr{font-size:26px;font-weight:700}
+.grid i{position:absolute;top:6px;right:10px;font-style:normal;color:#d33;font-size:20px}
+.er{grid-column:1/-1;display:flex;gap:6px}
+.grid .er input{font-size:16px;padding:10px;flex:1}
+.grid .er input[type=number]{flex:none;width:90px}
+.grid .er button{flex-direction:row;padding:0 12px;background:#d33;color:#fff;box-shadow:none;font-size:15px;font-weight:600;border-radius:12px}
+.row{display:flex;gap:8px;margin-bottom:10px}
+input{flex:1;min-width:0;font-size:18px;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}
+.btn{font-size:16px;font-weight:600;padding:12px 16px;border-radius:12px;border:0;background:var(--ac);color:var(--act)}
+.lnk{background:none;border:0;color:var(--mut);font-size:14px;padding:8px 0}
+.li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;background:var(--card);padding:12px 14px;border-radius:12px;margin-bottom:6px}
+.li small{color:var(--mut);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;margin-right:6px}.li .t{color:var(--tp);font-weight:600}
+.li button{border:0;background:none;color:#d33;font-size:20px;padding:0 4px}
+.hd{display:flex;justify-content:space-between;background:var(--card);padding:12px 14px;border-radius:12px;margin-bottom:6px}
+.hd em{font-style:normal;color:var(--mut)}
+.tr{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.li .chip{border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-size:15px;padding:7px 12px;border-radius:999px}
+.li .chip.on{background:var(--tp);border-color:var(--tp);color:#fff}
+.li .tr input{flex:none;width:80px;padding:7px 10px;font-size:15px;border-radius:999px}
+.empty{color:var(--mut);text-align:center;padding:14px}
+.nota{font-size:13px;color:var(--mut);text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="fecha"></h1>
+<div class="sum"><div><b id="n">0</b><span>cortes hoy</span></div><div class="r"><b id="tot">$0</b><span>total del día</span></div></div>
+<div class="sub"><span id="sv"></span><span id="pp"></span></div>
+<div id="nota" class="nota"></div>
+<h2>Propina para el próximo corte</h2>
+<div class="chips" id="chips"></div>
+<h2>Servicio</h2>
+<div class="grid" id="grid"></div>
+<button class="lnk" id="edit">Editar servicios</button>
+<div id="newp" style="display:none"><div class="row"><input id="nn" placeholder="Nombre (ej. Corte niño)"><input id="np" type="number" inputmode="numeric" placeholder="Precio" style="max-width:110px"><button class="btn" id="npb">Añadir</button></div></div>
+<h2>Hoy</h2><div id="hoy"></div>
+<h2>Días anteriores</h2><div id="hist"></div>
+</main>
+<script>
+var KEY="cortes_v1",tip=0,editing=false;
+var S={services:[{n:"Corte",p:100},{n:"Corte y barba",p:150},{n:"Barba",p:80}],tips:[10,20,50],log:[]};
+try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.log){S.log=o.log;if(o.services)S.services=o.services;if(o.tips)S.tips=o.tips}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}flush()}
+var cloud=null,lastW={},wq=Promise.resolve();
+function setNote(t){var e=$("nota");if(e)e.textContent=t}
+function flush(){if(!cloud)return;
+ wq=wq.then(function(){
+  var ops=[],dd={},cfg=JSON.stringify({services:S.services,tips:S.tips});
+  S.log.forEach(function(x){var k=dk(x.t);(dd[k]=dd[k]||[]).push(x)});
+  if(lastW.config!==cfg)ops.push(["config",{services:S.services,tips:S.tips},cfg]);
+  Object.keys(dd).forEach(function(k){var j=JSON.stringify(dd[k]);if(lastW["d-"+k]!==j)ops.push(["d-"+k,{cuts:dd[k]},j])});
+  Object.keys(lastW).forEach(function(id){if(id.indexOf("d-")===0&&!dd[id.slice(2)]&&lastW[id]!=="[]")ops.push([id,{cuts:[]},"[]"])});
+  return ops.reduce(function(p,op){return p.then(function(){return cloud.doc(op[0]).set(op[1]).then(function(){lastW[op[0]]=op[2]})})},Promise.resolve()).then(function(){setNote("☁ Respaldado en tu cuenta")});
+ }).catch(function(){setNote("No se pudo respaldar en tu cuenta; queda guardado en el teléfono")});
+}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+function dk(t){return new Date(t).toLocaleDateString("en-CA")}
+function $(i){return document.getElementById(i)}
+function m(n){return "$"+n.toLocaleString("es-MX")}
+function sum(a,f){return a.reduce(function(s,x){return s+(x[f]||0)},0)}
+function addCut(n,p){S.log.push({t:Date.now(),n:n,p:p,tip:tip,ts:tip>0?"si":""});tip=0;$("otra").value="";save();render()}
+function render(){
+ $("fecha").textContent=new Date().toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"});
+ var today=dk(Date.now()),hoy=S.log.filter(function(x){return dk(x.t)===today});
+ $("n").textContent=hoy.length;
+ $("tot").textContent=m(sum(hoy,"p")+sum(hoy,"tip"));
+ $("sv").textContent="Servicios "+m(sum(hoy,"p"));$("pp").textContent="Propinas "+m(sum(hoy,"tip"))+" ("+hoy.filter(function(x){return x.tip>0}).length+"/"+hoy.length+")";
+ var c=$("chips");c.innerHTML="";
+ S.tips.forEach(function(v){var b=document.createElement("button");b.className="chip"+(tip===v?" on":"");b.textContent=m(v);
+  b.onclick=function(){tip=tip===v?0:v;$("otra").value="";render()};c.appendChild(b)});
+ var oi=document.createElement("input");oi.id="otra";oi.type="number";oi.inputMode="numeric";oi.placeholder="Otra";
+ oi.oninput=function(){tip=Number(oi.value)||0;Array.prototype.forEach.call(c.querySelectorAll(".chip"),function(x){x.classList.remove("on")})};
+ if(tip&&S.tips.indexOf(tip)<0)oi.value=tip;
+ c.appendChild(oi);
+ var g=$("grid");g.innerHTML="";
+ S.services.forEach(function(s,i){
+  if(editing){var er=document.createElement("div");er.className="er";
+   var ni=document.createElement("input");ni.value=s.n;ni.onchange=function(){var v=ni.value.trim();if(v){s.n=v;save()}else ni.value=s.n};
+   var pi=document.createElement("input");pi.type="number";pi.inputMode="numeric";pi.value=s.p;pi.onchange=function(){var v=Number(pi.value);if(v>0){s.p=v;save()}else pi.value=s.p};
+   var db=document.createElement("button");db.textContent="Borrar";var sure=false;
+   db.onclick=function(){if(!sure){sure=true;db.textContent="¿Seguro?";return}S.services.splice(i,1);save();render()};
+   er.appendChild(ni);er.appendChild(pi);er.appendChild(db);g.appendChild(er);return}
+  var b=document.createElement("button");b.innerHTML='<span class="nm"></span><span class="pr">'+m(s.p)+'</span>';
+  b.firstChild.textContent=s.n;
+  b.onclick=function(){addCut(s.n,s.p)};
+  g.appendChild(b)});
+ $("newp").style.display=editing?"block":"none";
+ $("edit").textContent=editing?"Listo":"Editar servicios";
+ var h=$("hoy");h.innerHTML="";
+ if(!hoy.length)h.innerHTML='<div class="empty">Aún no hay cortes hoy</div>';
+ hoy.slice().reverse().forEach(function(x){
+  var d=document.createElement("div");d.className="li";
+  var hr=new Date(x.t).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
+  var sp=document.createElement("span");
+  sp.innerHTML="<small>"+hr+"</small><b></b> "+m(x.p)+(x.tip?' <span class="t">+ '+m(x.tip)+"</span>":"");
+  sp.querySelector("b").textContent=x.n||"Corte";
+  d.appendChild(sp);
+  var b=document.createElement("button");b.textContent="✕";b.setAttribute("aria-label","Borrar");
+  b.onclick=function(){S.log=S.log.filter(function(y){return y!==x});save();render()};
+  d.appendChild(b);
+  var tr=document.createElement("div");tr.className="tr";
+  function seg(l,on,fn){var s=document.createElement("button");s.className="chip"+(on?" on":"");s.textContent=l;s.onclick=fn;tr.appendChild(s)}
+  var si=x.ts==="si"||x.tip>0;
+  seg("Sin propina",!si&&x.ts==="no",function(){x.tip=0;x.ts="no";save();render()});
+  seg("Con propina",si,function(){x.ts="si";save();render()});
+  if(si){S.tips.forEach(function(v){seg(m(v),x.tip===v,function(){x.tip=v;x.ts="si";save();render()})});
+   var oi=document.createElement("input");oi.type="number";oi.inputMode="numeric";oi.placeholder="Otra";
+   if(x.tip&&S.tips.indexOf(x.tip)<0)oi.value=x.tip;
+   oi.onchange=function(){x.tip=Number(oi.value)||0;x.ts="si";save();render()};tr.appendChild(oi)}
+  d.appendChild(tr);h.appendChild(d)});
+ var days={};S.log.forEach(function(x){var k=dk(x.t);if(k===today)return;(days[k]=days[k]||[]).push(x)});
+ var hs=$("hist");hs.innerHTML="";var ks=Object.keys(days).sort().reverse().slice(0,30);
+ if(!ks.length)hs.innerHTML='<div class="empty">Sin historial todavía</div>';
+ ks.forEach(function(k){
+  var a=days[k],d=document.createElement("div");d.className="hd";
+  var dt=new Date(k+"T12:00:00").toLocaleDateString("es-MX",{weekday:"short",day:"numeric",month:"short"});
+  var pr=sum(a,"tip");
+  d.innerHTML="<span>"+dt+" <em>· "+a.length+" cortes"+(pr?" · propinas "+m(pr):"")+"</em></span><b>"+m(sum(a,"p")+pr)+"</b>";
+  hs.appendChild(d)});
+}
+$("edit").onclick=function(){editing=!editing;render()};
+$("npb").onclick=function(){var p=Number($("np").value),n=$("nn").value.trim();
+ if(n&&p>0){S.services.push({n:n,p:p});save();$("nn").value="";$("np").value="";render()}};
+render();
+(function(){
+ if(!window.claude||!claude.use)return;
+ var to=setTimeout(function(){setNote("Sin conexión con tu cuenta: se guarda solo en este teléfono")},10000);
+ function no(t){clearTimeout(to);setNote(t)}
+ Promise.all([claude.use("db"),claude.use("user")]).then(function(a){
+  var db=a[0],user=a[1];
+  if(!db||!user){no("Abre la app con tu sesión de Claude iniciada para respaldar tus cortes");return}
+  return user.id().then(function(id){
+   if(!id){no("Abre la app con tu sesión de Claude iniciada para respaldar tus cortes");return}
+   var col=db.collection("data/users/"+id),done=false,un=null;
+   un=col.onSnapshot(function(snap){
+    if(done||snap.metadata.fromCache)return;
+    done=true;clearTimeout(to);
+    var cfg=null,cl=[],seen={};
+    snap.docs.forEach(function(d){var v=d.data()||{};
+     if(d.id==="config"){cfg=v;lastW.config=JSON.stringify({services:v.services,tips:v.tips})}
+     else if(d.id.indexOf("d-")===0){var c=v.cuts||[];lastW[d.id]=JSON.stringify(c);c.forEach(function(x){seen[x.t]=1;cl.push(x)})}});
+    S.log.forEach(function(x){if(!seen[x.t])cl.push(x)});
+    cl.sort(function(a,b){return a.t-b.t});
+    S.log=cl;
+    if(cfg&&cfg.services){S.services=cfg.services;if(cfg.tips)S.tips=cfg.tips}
+    cloud=col;setNote("");save();render();
+    try{un()}catch(e){}
+   },function(){no("No se pudo conectar con tu cuenta: se guarda solo en este teléfono")});
+  });
+ }).catch(function(){no("No se pudo conectar con tu cuenta: se guarda solo en este teléfono")});
+})();
+</script>
+</body>
+</html>
