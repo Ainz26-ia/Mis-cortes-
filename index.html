@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis cortes</title>
-<meta name="claude:search" content="Aplicación para barberos: registra cada servicio (corte, corte y barba, barba) con un toque, suma propinas, anota gastos como pasaje o comida y calcula el balance de ingresos y gastos del día, de 7 días y del mes. Tiene pestañas, un calendario para capturar días anteriores, deshacer rápido y funciona en el iPhone desde la pantalla de inicio. Similar a una caja diaria o libro de cuentas.">
+<meta name="claude:search" content="Aplicación para barberos: registra cada servicio (corte, corte y barba, barba) con un toque, cuenta los servicios hechos (corte y barba cuenta como dos), suma propinas, anota gastos como pasaje o comida y calcula el balance de ingresos y gastos del día, de 7 días y del mes. Tiene pestañas, un calendario para capturar días anteriores, deshacer rápido y funciona en el iPhone desde la pantalla de inicio. Similar a una caja diaria o libro de cuentas.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mis cortes">
 <meta name="theme-color" content="#111111">
@@ -44,6 +44,8 @@ input{flex:1;min-width:0;font-size:18px;padding:12px;border-radius:12px;border:1
 .er{grid-column:1/-1;display:flex;gap:6px}
 .er input{font-size:16px;padding:10px}.er input[type=number]{flex:none;width:90px}
 .er button{border:0;background:var(--rd);color:#fff;border-radius:12px;padding:0 12px;font-size:15px;font-weight:600}
+.er input.un{width:56px}
+.nu{font-size:12px;color:var(--mut)}
 .row{display:flex;gap:8px;margin-bottom:10px}
 .btn{font-size:16px;font-weight:600;padding:12px 16px;border-radius:12px;border:0;background:var(--ac);color:var(--act)}
 .wide{width:100%;margin-top:2px}
@@ -69,6 +71,7 @@ input{flex:1;min-width:0;font-size:18px;padding:12px;border-radius:12px;border:1
 .dbar input{text-align:center;font-size:16px;padding:10px}
 .pb{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px;color:var(--mut)}
 .pb span{flex:1}.pb input{flex:none;width:110px;font-size:16px;padding:8px}.pb .btn{padding:8px 12px;font-size:14px}
+textarea{width:100%;font-size:14px;padding:10px;border-radius:12px;border:1px solid var(--ln);background:var(--card);font-family:ui-monospace,Menlo,monospace}
 .cb{display:flex;align-items:center;gap:10px;margin-bottom:8px}.cb span{width:78px}.cb b{min-width:64px;text-align:right}
 .bar{flex:1;height:10px;border-radius:6px;background:var(--ln);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--rd);border-radius:6px;transition:width .4s}
@@ -90,15 +93,15 @@ input{flex:1;min-width:0;font-size:18px;padding:12px;border-radius:12px;border:1
 <div class="top"><h1 id="fecha"></h1><span class="nota" id="nota"></span></div>
 <div class="dbar" id="dbar"><button id="dp" aria-label="Día anterior">‹</button><input type="date" id="dpick"><button id="dn" aria-label="Día siguiente">›</button></div>
 <div class="pb" id="pastbar" hidden><span>Registrando en un día anterior</span><label for="hm">Hora</label><input type="time" id="hm" value="12:00"><button class="btn" id="hy">Hoy</button></div>
-<div class="sum"><div><b id="n">0</b><span id="nl">cortes hoy</span></div><div class="r"><b id="tot">$0</b><span>ingresos del día</span></div></div>
+<div class="sum"><div><b id="n">0</b><span id="nl">servicios hoy</span></div><div class="r"><b id="tot">$0</b><span>ingresos del día</span></div></div>
 <div class="sub"><span id="sv"></span><span id="pp"></span><span id="gs"></span></div>
 
 <section id="v-hoy">
 <h2>Propina para el próximo corte</h2><div class="chips" id="chips"></div>
-<h2>Servicio</h2><div class="grid" id="grid"></div>
+<h2>Servicio</h2><div class="nota" id="hint" hidden style="margin:0 0 8px">Nombre · precio · cuántos servicios cuenta (corte y barba = 2)</div><div class="grid" id="grid"></div>
 <button class="lnk" id="edit">Editar servicios</button>
-<div id="newp" hidden><div class="row"><input id="nn" placeholder="Nombre (ej. Corte niño)"><input id="np" type="number" inputmode="numeric" placeholder="Precio" style="max-width:100px"><button class="btn" id="npb">Añadir</button></div></div>
-<h2 id="h-hoy">Cortes de hoy</h2><div id="hoy"></div>
+<div id="newp" hidden><div class="row" style="flex-wrap:wrap"><input id="nn" placeholder="Nombre (ej. Corte niño)" style="flex-basis:100%"><input id="np" type="number" inputmode="numeric" placeholder="Precio" style="max-width:100px"><input id="nu" type="number" inputmode="numeric" placeholder="Cuenta" value="1" style="max-width:90px"><button class="btn" id="npb">Añadir</button></div></div>
+<h2 id="h-hoy">Servicios de hoy</h2><div id="hoy"></div>
 </section>
 
 <section id="v-gas" hidden>
@@ -116,15 +119,22 @@ input{flex:1;min-width:0;font-size:18px;padding:12px;border-radius:12px;border:1
 <button class="btn wide" id="sh">Compartir resumen del día</button>
 <h2>Gastos por categoría</h2><div id="cats"></div>
 <h2>Por día (toca uno para abrirlo)</h2><div id="hist"></div>
+<h2>Respaldo de tus datos</h2>
+<div class="row"><button class="btn" id="bk">Copiar respaldo</button><button class="btn" id="rs">Restaurar</button></div>
+<textarea id="bt" rows="4" placeholder="Aquí aparece tu respaldo. Para restaurar, pega aquí el texto y toca Restaurar."></textarea>
 </section>
 </main>
-<nav class="tabs"><button id="t-hoy" class="on"><span>✂️</span>Cortes</button><button id="t-gas"><span>💸</span>Gastos</button><button id="t-bal"><span>📊</span>Balance</button></nav>
+<nav class="tabs"><button id="t-hoy" class="on"><span>✂️</span>Servicios</button><button id="t-gas"><span>💸</span>Gastos</button><button id="t-bal"><span>📊</span>Balance</button></nav>
 <div class="toast" id="toast"></div>
 <script>
 var KEY="cortes_v1",tip=0,editing=false,cat="Pasaje",per="hoy",view="hoy",newT=0,tt=0,ft=0,sel=new Date().toLocaleDateString("en-CA");
 var CATS=["Pasaje","Comida","Material","Otro"];
-var S={services:[{n:"Corte",p:100},{n:"Corte y barba",p:150},{n:"Barba",p:80}],tips:[10,20,50],log:[],exp:[]};
+var S={services:[{n:"Corte",p:70,u:1},{n:"Corte y barba",p:140,u:2},{n:"Barba",p:70,u:1}],tips:[10,20,50],log:[],exp:[]};
 try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.log){S.log=o.log;if(o.services)S.services=o.services;if(o.tips)S.tips=o.tips;if(o.exp)S.exp=o.exp}}}catch(e){}
+function normS(){S.services.forEach(function(s){if(!s.u)s.u=(/corte/i.test(s.n)&&/barba/i.test(s.n))?2:1})}
+normS();
+function uni(x){return x.u||((/corte/i.test(x.n||"")&&/barba/i.test(x.n||""))?2:1)}
+function nsv(a){return a.reduce(function(s,x){return s+uni(x)},0)}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -140,7 +150,7 @@ function hideT(){$("toast").classList.remove("on")}
 function toast(msg,fn){var t=$("toast");t.innerHTML="";t.appendChild(el("span",0,msg));
  if(fn){var u=el("button","u","Deshacer");u.onclick=function(){fn();hideT()};t.appendChild(u)}
  t.classList.add("on");clearTimeout(tt);tt=setTimeout(hideT,fn?5000:2200)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(ft);ft=setTimeout(flush,700)}
+function save(){normS();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(ft);ft=setTimeout(flush,700)}
 document.addEventListener("visibilitychange",function(){if(document.hidden)flush()});
 
 var cloud=null,lastW={},wq=Promise.resolve();
@@ -158,17 +168,17 @@ function flush(){clearTimeout(ft);if(!cloud)return;
  }).catch(function(){setNote("Sin respaldo en la nube")});
 }
 
-function addCut(n,p){var x={t:stamp(),n:n,p:p,tip:tip,ts:tip>0?"si":""};S.log.push(x);tip=0;newT=x.t;save();render();
+function addCut(n,p,u){var x={t:stamp(),n:n,p:p,u:u||1,tip:tip,ts:tip>0?"si":""};S.log.push(x);tip=0;newT=x.t;save();render();
  toast(n+" "+m(p)+(x.tip?" + "+m(x.tip):"")+" registrado",function(){S.log=S.log.filter(function(y){return y!==x});save();render()})}
 function setT(id,v){var e=$(id);if(e.textContent!==v){e.textContent=v;e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}}
 function renderSum(){var hy=today(S.log),eh=today(S.exp),sv=sum(hy,"p"),pr=sum(hy,"tip");
  $("fecha").textContent=new Date(sel+"T12:00:00").toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"})+(isToday()?"":" · día anterior");
- setT("n",String(hy.length));setT("tot",m(sv+pr));
+ setT("n",String(nsv(hy)));setT("tot",m(sv+pr));
  $("sv").textContent="Servicios "+m(sv);
  $("pp").textContent="Propinas "+m(pr)+" ("+hy.filter(function(x){return x.tip>0}).length+"/"+hy.length+")";
  $("gs").textContent="Gastos "+m(sum(eh,"a"));
- $("nl").textContent=isToday()?"cortes hoy":"cortes del día";
- $("h-hoy").textContent=isToday()?"Cortes de hoy":"Cortes del día";$("h-gas").textContent=isToday()?"Gastos de hoy":"Gastos del día";
+ $("nl").textContent=isToday()?"servicios hoy":"servicios del día";
+ $("h-hoy").textContent=isToday()?"Servicios de hoy":"Servicios del día";$("h-gas").textContent=isToday()?"Gastos de hoy":"Gastos del día";
  $("dpick").value=sel;$("dpick").max=dk(Date.now());
  $("dbar").hidden=view==="bal";$("pastbar").hidden=isToday()||view==="bal";
  $("dn").disabled=isToday();$("dn").style.opacity=isToday()?.3:1}
@@ -181,15 +191,16 @@ function renderHoy(){
  c.appendChild(oi);
  var g=$("grid");g.innerHTML="";
  S.services.forEach(function(s,i){
-  if(editing){var er=el("div","er"),ni=el("input"),pi=el("input"),db=el("button",0,"Borrar"),sure=false;
+  if(editing){var er=el("div","er"),ni=el("input"),pi=el("input"),db=el("button",0,"Borrar"),ui=el("input"),sure=false;
    ni.value=s.n;ni.onchange=function(){var v=ni.value.trim();if(v){s.n=v;save()}else ni.value=s.n};
    pi.type="number";pi.inputMode="numeric";pi.value=s.p;pi.onchange=function(){var v=Number(pi.value);if(v>0){s.p=v;save()}else pi.value=s.p};
    db.onclick=function(){if(!sure){sure=true;db.textContent="¿Seguro?";return}S.services.splice(i,1);save();renderHoy()};
-   er.appendChild(ni);er.appendChild(pi);er.appendChild(db);g.appendChild(er)}
-  else{var b=el("button");b.appendChild(el("span","nm",s.n));b.appendChild(el("span","pr",m(s.p)));b.onclick=function(){addCut(s.n,s.p)};g.appendChild(b)}});
- $("newp").hidden=!editing;$("edit").textContent=editing?"Listo":"Editar servicios";
+   ui.type="number";ui.inputMode="numeric";ui.className="un";ui.value=s.u;ui.title="Servicios que cuenta";ui.onchange=function(){var v=Math.round(Number(ui.value));if(v>0){s.u=v;save()}else ui.value=s.u};
+   er.appendChild(ni);er.appendChild(pi);er.appendChild(ui);er.appendChild(db);g.appendChild(er)}
+  else{var b=el("button");b.appendChild(el("span","nm",s.n));b.appendChild(el("span","pr",m(s.p)));if(s.u>1)b.appendChild(el("span","nu","cuenta "+s.u+" servicios"));b.onclick=function(){addCut(s.n,s.p,s.u)};g.appendChild(b)}});
+ $("newp").hidden=!editing;$("hint").hidden=!editing;$("edit").textContent=editing?"Listo":"Editar servicios";
  var h=$("hoy");h.innerHTML="";var hy=today(S.log).reverse();
- if(!hy.length)h.appendChild(el("div","empty","Aún no hay cortes este día"));
+ if(!hy.length)h.appendChild(el("div","empty","Aún no hay servicios este día"));
  hy.forEach(function(x){
   var d=el("div","li"+(x.t===newT?" new":"")),sp=el("span");
   sp.appendChild(el("small",0,hora(x.t)));sp.appendChild(el("b",0,x.n||"Corte"));sp.appendChild(document.createTextNode(" "+m(x.p)));
@@ -233,21 +244,21 @@ function renderBal(){
  var ing=sum(cp,"p")+sum(cp,"tip"),gas=sum(ep,"a"),bal=ing-gas;
  $("bi").textContent=m(ing);$("bg").textContent=m(gas);
  var bb=$("bb");bb.textContent=neg(bal);bb.style.color=bal<0?"var(--rd)":"var(--tp)";
- $("bn").textContent=cp.length+" cortes · propinas "+m(sum(cp,"tip"));
+ $("bn").textContent=nsv(cp)+" servicios · propinas "+m(sum(cp,"tip"));
  var ct=$("cats");ct.innerHTML="";var by={};ep.forEach(function(x){by[x.c]=(by[x.c]||0)+x.a});
  var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a]});
  if(!ks.length)ct.appendChild(el("div","empty","Sin gastos en este periodo"));
  ks.forEach(function(k){var r2=el("div","cb"),w=el("div","bar"),bi=el("i");bi.style.width=Math.round(by[k]/by[ks[0]]*100)+"%";
   w.appendChild(bi);r2.appendChild(el("span",0,k));r2.appendChild(w);r2.appendChild(el("b",0,m(by[k])));ct.appendChild(r2)});
  var days={};
- S.log.forEach(function(x){var k=dk(x.t),d=days[k]=days[k]||{n:0,i:0,g:0};d.n++;d.i+=x.p+(x.tip||0)});
+ S.log.forEach(function(x){var k=dk(x.t),d=days[k]=days[k]||{n:0,i:0,g:0};d.n+=uni(x);d.i+=x.p+(x.tip||0)});
  S.exp.forEach(function(x){var k=dk(x.t),d=days[k]=days[k]||{n:0,i:0,g:0};d.g+=x.a});
  var hs=$("hist");hs.innerHTML="";var dl=Object.keys(days).sort().reverse().slice(0,30);
  if(!dl.length)hs.appendChild(el("div","empty","Sin historial todavía"));
  dl.forEach(function(k){var d=days[k],bl=d.i-d.g,r3=el("div","hd"),sp=el("span");
   sp.appendChild(document.createTextNode(k===dk(Date.now())?"Hoy":new Date(k+"T12:00:00").toLocaleDateString("es-MX",{weekday:"short",day:"numeric",month:"short"})));
   sp.appendChild(document.createElement("br"));
-  sp.appendChild(el("em",0,d.n+" cortes · ingresos "+m(d.i)+" · gastos "+m(d.g)));
+  sp.appendChild(el("em",0,d.n+" servicios · ingresos "+m(d.i)+" · gastos "+m(d.g)));
   var b=el("b",0,neg(bl));b.style.color=bl<0?"var(--rd)":"var(--tp)";r3.appendChild(sp);r3.appendChild(b);r3.style.cursor="pointer";r3.onclick=function(){sel=k;setView("hoy")};hs.appendChild(r3)});
 }
 
@@ -256,18 +267,30 @@ function setView(v){view=v;["hoy","gas","bal"].forEach(function(k){$("v-"+k).hid
 ["hoy","gas","bal"].forEach(function(k){$("t-"+k).onclick=function(){setView(k)}});
 
 $("edit").onclick=function(){editing=!editing;renderHoy()};
+function bad(){toast("El texto no es un respaldo válido")}
+$("bk").onclick=function(){var tx=JSON.stringify({v:1,services:S.services,tips:S.tips,log:S.log,exp:S.exp}),t=$("bt");t.value=tx;t.focus();t.select();
+ if(navigator.clipboard)navigator.clipboard.writeText(tx).then(function(){toast("Respaldo copiado. Pégalo en Notas")},function(){toast("Selecciona el texto y cópialo")});else toast("Selecciona el texto y cópialo")};
+$("rs").onclick=function(){var o;try{o=JSON.parse($("bt").value)}catch(e){bad();return}
+ if(!o||!Array.isArray(o.log)){bad();return}
+ var a=0,hv={},he={},sn={};
+ S.log.forEach(function(x){hv[x.t]=1});S.exp.forEach(function(x){he[x.t]=1});S.services.forEach(function(s){sn[s.n.toLowerCase()]=1});
+ o.log.forEach(function(x){if(x&&x.t&&!hv[x.t]){S.log.push(x);a++}});
+ (o.exp||[]).forEach(function(x){if(x&&x.t&&!he[x.t]){S.exp.push(x);a++}});
+ (o.services||[]).forEach(function(s){if(s&&s.n&&s.p>0&&!sn[s.n.toLowerCase()])S.services.push(s)});
+ S.log.sort(function(a,b){return a.t-b.t});S.exp.sort(function(a,b){return a.t-b.t});
+ save();$("bt").value="";render();toast(a+" registros restaurados")};
 function shift(n){var p=sel.split("-"),k=dk(new Date(+p[0],+p[1]-1,+p[2]+n).getTime());if(k>dk(Date.now()))return;sel=k;render()}
 $("dp").onclick=function(){shift(-1)};$("dn").onclick=function(){shift(1)};
 $("dpick").onchange=function(){if(this.value){sel=this.value;render()}};
 $("hy").onclick=function(){sel=dk(Date.now());render()};
 $("npb").onclick=function(){var p=Number($("np").value),n=$("nn").value.trim();
- if(n&&p>0){S.services.push({n:n,p:p});save();$("nn").value="";$("np").value="";renderHoy()}};
+ if(n&&p>0){S.services.push({n:n,p:p,u:Math.max(1,Math.round(Number($("nu").value))||1)});save();$("nn").value="";$("np").value="";$("nu").value="1";renderHoy()}};
 $("gb").onclick=function(){var a=Number($("gm").value);if(!(a>0)){$("gm").focus();return}
  var x={t:stamp(),c:cat,a:a,nt:$("gn").value.trim()};S.exp.push(x);$("gm").value="";$("gn").value="";newT=x.t;save();render();
  toast(cat+" "+m(a)+" anotado",function(){S.exp=S.exp.filter(function(y){return y!==x});save();render()})};
 function copiar(tx){if(navigator.clipboard)navigator.clipboard.writeText(tx).then(function(){toast("Resumen copiado")},function(){toast("No se pudo copiar")});else toast("No se pudo copiar")}
 $("sh").onclick=function(){var hy=today(S.log),eh=today(S.exp),sv=sum(hy,"p"),pr=sum(hy,"tip"),gs=sum(eh,"a");
- var tx="Resumen del "+new Date(sel+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"long"})+"\nCortes: "+hy.length+"\nIngresos: "+m(sv+pr)+" (servicios "+m(sv)+" + propinas "+m(pr)+")\nGastos: "+m(gs)+"\nBalance: "+neg(sv+pr-gs);
+ var tx="Resumen del "+new Date(sel+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"long"})+"\nServicios: "+nsv(hy)+"\nIngresos: "+m(sv+pr)+" (servicios "+m(sv)+" + propinas "+m(pr)+")\nGastos: "+m(gs)+"\nBalance: "+neg(sv+pr-gs);
  if(navigator.share)navigator.share({text:tx}).catch(function(){copiar(tx)});else copiar(tx)};
 
 setView("hoy");
@@ -293,7 +316,7 @@ setView("hoy");
     S.exp.forEach(function(x){if(!s2[x.t])ex.push(x)});
     cl.sort(function(a,b){return a.t-b.t});ex.sort(function(a,b){return a.t-b.t});
     S.log=cl;S.exp=ex;
-    if(cfg&&cfg.services){S.services=cfg.services;if(cfg.tips)S.tips=cfg.tips}
+    if(cfg&&cfg.services){S.services=cfg.services;normS();if(cfg.tips)S.tips=cfg.tips}
     cloud=col;setNote("");save();render();
     try{un()}catch(e){}
    },function(){no("Solo en este teléfono")});
