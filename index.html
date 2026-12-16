@@ -7,6 +7,9 @@
 <meta name="claude:search" content="Aplicación para barberos: registra cada servicio (corte, corte y barba, barba) con un toque, suma propinas, anota gastos como pasaje o comida y calcula el balance de ingresos y gastos del día, de 7 días y del mes. Tiene pestañas, un calendario para capturar días anteriores, deshacer rápido y funciona en el iPhone desde la pantalla de inicio. Similar a una caja diaria o libro de cuentas.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mis cortes">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--bg:#f4f4f2;--card:#fff;--tx:#1a1a1a;--mut:#777;--ac:#111;--act:#fff;--ln:#e3e3e0;--tp:#1a8a4a;--rd:#d33;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101012;--card:#1c1c1f;--tx:#f2f2f2;--mut:#9a9a9f;--ac:#f2f2f2;--act:#111;--ln:#2e2e33;--tp:#4cd080;--rd:#ff6b6b}}
@@ -298,5 +301,6 @@ setView("hoy");
  }).catch(function(){no("Solo en este teléfono")});
 })();
 </script>
+<script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
 </body>
 </html>
