@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis cortes</title>
-<meta name="claude:search" content="Aplicación para barberos: registra cada servicio (corte, corte y barba, barba) con un toque, cuenta los servicios hechos (corte y barba cuenta como dos), suma propinas, anota gastos como pasaje o comida y calcula el balance de ingresos y gastos del día, de 7 días y del mes. Tiene pestañas, un calendario para capturar días anteriores, deshacer rápido y funciona en el iPhone desde la pantalla de inicio. Similar a una caja diaria o libro de cuentas.">
+<meta name="claude:search" content="Aplicación para barberos: registra cada servicio (corte, corte y barba, barba) con un toque, cuenta los servicios hechos (corte y barba cuenta como dos), suma propinas, anota gastos como pasaje o comida y calcula el balance de ingresos y gastos del día, de 7 días y del mes. Tiene pestañas, un calendario para capturar días anteriores, un resumen semanal de comisiones por servicio para cobrar al jefe, deshacer rápido y funciona en el iPhone desde la pantalla de inicio. Similar a una caja diaria o libro de cuentas.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mis cortes">
 <meta name="theme-color" content="#111111">
@@ -46,6 +46,13 @@ input{flex:1;min-width:0;font-size:18px;padding:12px;border-radius:12px;border:1
 .er button{border:0;background:var(--rd);color:#fff;border-radius:12px;padding:0 12px;font-size:15px;font-weight:600}
 .er input.un{width:56px}
 .nu{font-size:12px;color:var(--mut)}
+select{font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}
+.wl{flex:1;text-align:center;font-weight:600;font-size:15px}
+.pay{background:var(--ac);color:var(--act);border-radius:20px;padding:20px;margin:12px 0;text-align:center}
+.pay span{display:block;font-size:14px;opacity:.75}.pay b{display:block;font-size:46px;line-height:1.1;margin:4px 0}.pay small{opacity:.75;font-size:13px}
+.sheet{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.45);z-index:10;display:flex;align-items:flex-end}
+.sc{background:var(--bg);width:100%;max-width:520px;margin:0 auto;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:in .2s}
+.dim{opacity:.45}
 .row{display:flex;gap:8px;margin-bottom:10px}
 .btn{font-size:16px;font-weight:600;padding:12px 16px;border-radius:12px;border:0;background:var(--ac);color:var(--act)}
 .wide{width:100%;margin-top:2px}
@@ -93,14 +100,14 @@ textarea{width:100%;font-size:14px;padding:10px;border-radius:12px;border:1px so
 <div class="top"><h1 id="fecha"></h1><span class="nota" id="nota"></span></div>
 <div class="dbar" id="dbar"><button id="dp" aria-label="Día anterior">‹</button><input type="date" id="dpick"><button id="dn" aria-label="Día siguiente">›</button></div>
 <div class="pb" id="pastbar" hidden><span>Registrando en un día anterior</span><label for="hm">Hora</label><input type="time" id="hm" value="12:00"><button class="btn" id="hy">Hoy</button></div>
-<div class="sum"><div><b id="n">0</b><span id="nl">servicios hoy</span></div><div class="r"><b id="tot">$0</b><span>ingresos del día</span></div></div>
-<div class="sub"><span id="sv"></span><span id="pp"></span><span id="gs"></span></div>
+<div class="sum" id="sumc"><div><b id="n">0</b><span id="nl">servicios hoy</span></div><div class="r"><b id="tot">$0</b><span>ingresos del día</span></div></div>
+<div class="sub" id="subc"><span id="sv"></span><span id="pp"></span><span id="gs"></span></div>
 
 <section id="v-hoy">
 <h2>Propina para el próximo corte</h2><div class="chips" id="chips"></div>
-<h2>Servicio</h2><div class="nota" id="hint" hidden style="margin:0 0 8px">Nombre · precio · cuántos servicios cuenta (corte y barba = 2)</div><div class="grid" id="grid"></div>
+<h2>Servicio</h2><div class="nota" id="hint" hidden style="margin:0 0 8px">Nombre · lo que te pagan (en la greca, el porcentaje) · cuántos servicios cuenta (corte y barba = 2)</div><div class="grid" id="grid"></div>
 <button class="lnk" id="edit">Editar servicios</button>
-<div id="newp" hidden><div class="row" style="flex-wrap:wrap"><input id="nn" placeholder="Nombre (ej. Corte niño)" style="flex-basis:100%"><input id="np" type="number" inputmode="numeric" placeholder="Precio" style="max-width:100px"><input id="nu" type="number" inputmode="numeric" placeholder="Cuenta" value="1" style="max-width:90px"><button class="btn" id="npb">Añadir</button></div></div>
+<div id="newp" hidden><div class="row" style="flex-wrap:wrap"><input id="nn" placeholder="Nombre (ej. Corte niño)" style="flex-basis:100%"><input id="np" type="number" inputmode="numeric" placeholder="Pago o %" style="max-width:100px"><select id="nk"><option value="f">Monto fijo</option><option value="p">Porcentaje</option></select><input id="nu" type="number" inputmode="numeric" placeholder="Cuenta" value="1" style="max-width:90px"><button class="btn" id="npb">Añadir</button></div></div>
 <h2 id="h-hoy">Servicios de hoy</h2><div id="hoy"></div>
 </section>
 
@@ -123,15 +130,37 @@ textarea{width:100%;font-size:14px;padding:10px;border-radius:12px;border:1px so
 <div class="row"><button class="btn" id="bk">Copiar respaldo</button><button class="btn" id="rs">Restaurar</button></div>
 <textarea id="bt" rows="4" placeholder="Aquí aparece tu respaldo. Para restaurar, pega aquí el texto y toca Restaurar."></textarea>
 </section>
+
+<section id="v-sem" hidden>
+<div class="dbar"><button id="wp" aria-label="Semana anterior">‹</button><div class="wl" id="wl"></div><button id="wn" aria-label="Semana siguiente">›</button></div>
+<div class="pay"><span>Te toca cobrar a tu jefe</span><b id="w-pay"></b><small id="w-sub"></small></div>
+<h2>Cantidad por tipo</h2><div class="bal" id="w-tp" style="margin-top:0"></div>
+<div class="nota" style="margin-top:6px">El corte y barba cuenta como un corte y una barba.</div>
+<h2>Detalle por servicio</h2><div id="w-svc"></div>
+<h2>Por día (toca uno para abrirlo)</h2><div id="w-days"></div>
+<h2>Tus finanzas de la semana</h2>
+<div class="bal" style="margin-top:0"><div><span>Comisiones</span><b id="w-c"></b></div><div><span>Propinas</span><b id="w-t"></b></div><div><span>Gastos</span><b id="w-g"></b></div></div>
+<div class="nota" id="w-net" style="text-align:center;margin:8px 0 12px"></div>
+<button class="btn wide" id="w-sh">Compartir resumen de la semana</button>
+</section>
 </main>
-<nav class="tabs"><button id="t-hoy" class="on"><span>✂️</span>Servicios</button><button id="t-gas"><span>💸</span>Gastos</button><button id="t-bal"><span>📊</span>Balance</button></nav>
+<div class="sheet" id="sheet" hidden><div class="sc"><h2 id="sh-t" style="margin-top:0"></h2><div class="nota" style="font-size:14px">¿Cuánto cobraron al cliente?</div>
+<div class="chips" id="sh-c" style="margin:10px 0"></div>
+<div class="row"><input id="sh-m" type="number" inputmode="numeric" placeholder="Monto cobrado"></div>
+<div id="sh-r" style="font-size:22px;font-weight:700;margin:6px 0 14px;min-height:30px"></div>
+<div class="row"><button class="btn" id="sh-x" style="background:var(--card);color:var(--tx)">Cancelar</button><button class="btn" id="sh-ok" style="flex:1">Registrar</button></div></div></div>
+<nav class="tabs"><button id="t-hoy" class="on"><span>✂️</span>Servicios</button><button id="t-gas"><span>💸</span>Gastos</button><button id="t-sem"><span>🗓️</span>Semana</button><button id="t-bal"><span>📊</span>Balance</button></nav>
 <div class="toast" id="toast"></div>
 <script>
 var KEY="cortes_v1",tip=0,editing=false,cat="Pasaje",per="hoy",view="hoy",newT=0,tt=0,ft=0,sel=new Date().toLocaleDateString("en-CA");
 var CATS=["Pasaje","Comida","Material","Otro"];
 var S={services:[{n:"Corte",p:70,u:1},{n:"Corte y barba",p:140,u:2},{n:"Barba",p:70,u:1}],tips:[10,20,50],log:[],exp:[]};
-try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.log){S.log=o.log;if(o.services)S.services=o.services;if(o.tips)S.tips=o.tips;if(o.exp)S.exp=o.exp}}}catch(e){}
-function normS(){S.services.forEach(function(s){if(!s.u)s.u=(/corte/i.test(s.n)&&/barba/i.test(s.n))?2:1})}
+try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.log){S.log=o.log;if(o.services)S.services=o.services;if(o.tips)S.tips=o.tips;if(o.exp)S.exp=o.exp;if(o.mig)S.mig=o.mig}}}catch(e){}
+function normS(){S.services.forEach(function(s){if(!s.u)s.u=(/corte/i.test(s.n)&&/barba/i.test(s.n))?2:1});
+ if(!S.mig){var has=function(r){return S.services.some(function(s){return r.test(s.n)})};
+  if(!has(/ceja/i))S.services.push({n:"Ceja",p:40,u:1});
+  if(!has(/greca/i))S.services.push({n:"Greca",pct:50,u:1});
+  S.mig=1}}
 normS();
 function uni(x){return x.u||((/corte/i.test(x.n||"")&&/barba/i.test(x.n||""))?2:1)}
 function nsv(a){return a.reduce(function(s,x){return s+uni(x)},0)}
@@ -168,7 +197,7 @@ function flush(){clearTimeout(ft);if(!cloud)return;
  }).catch(function(){setNote("Sin respaldo en la nube")});
 }
 
-function addCut(n,p,u){var x={t:stamp(),n:n,p:p,u:u||1,tip:tip,ts:tip>0?"si":""};S.log.push(x);tip=0;newT=x.t;save();render();
+function addCut(n,p,u,ch){var x={t:stamp(),n:n,p:p,u:u||1,tip:tip,ts:tip>0?"si":""};if(ch)x.ch=ch;S.log.push(x);tip=0;newT=x.t;save();render();
  toast(n+" "+m(p)+(x.tip?" + "+m(x.tip):"")+" registrado",function(){S.log=S.log.filter(function(y){return y!==x});save();render()})}
 function setT(id,v){var e=$(id);if(e.textContent!==v){e.textContent=v;e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}}
 function renderSum(){var hy=today(S.log),eh=today(S.exp),sv=sum(hy,"p"),pr=sum(hy,"tip");
@@ -180,7 +209,7 @@ function renderSum(){var hy=today(S.log),eh=today(S.exp),sv=sum(hy,"p"),pr=sum(h
  $("nl").textContent=isToday()?"servicios hoy":"servicios del día";
  $("h-hoy").textContent=isToday()?"Servicios de hoy":"Servicios del día";$("h-gas").textContent=isToday()?"Gastos de hoy":"Gastos del día";
  $("dpick").value=sel;$("dpick").max=dk(Date.now());
- $("dbar").hidden=view==="bal";$("pastbar").hidden=isToday()||view==="bal";
+ $("dbar").hidden=view==="bal"||view==="sem";$("pastbar").hidden=isToday()||view==="bal"||view==="sem";$("sumc").hidden=view==="sem";$("subc").hidden=view==="sem";
  $("dn").disabled=isToday();$("dn").style.opacity=isToday()?.3:1}
 
 function renderHoy(){
@@ -193,17 +222,17 @@ function renderHoy(){
  S.services.forEach(function(s,i){
   if(editing){var er=el("div","er"),ni=el("input"),pi=el("input"),db=el("button",0,"Borrar"),ui=el("input"),sure=false;
    ni.value=s.n;ni.onchange=function(){var v=ni.value.trim();if(v){s.n=v;save()}else ni.value=s.n};
-   pi.type="number";pi.inputMode="numeric";pi.value=s.p;pi.onchange=function(){var v=Number(pi.value);if(v>0){s.p=v;save()}else pi.value=s.p};
+   pi.type="number";pi.inputMode="numeric";var kk=s.pct?"pct":"p";pi.value=s[kk];pi.title=s.pct?"Porcentaje de comisión (%)":"Precio";pi.onchange=function(){var v=Number(pi.value);if(v>0){s[kk]=v;save()}else pi.value=s[kk]};
    db.onclick=function(){if(!sure){sure=true;db.textContent="¿Seguro?";return}S.services.splice(i,1);save();renderHoy()};
    ui.type="number";ui.inputMode="numeric";ui.className="un";ui.value=s.u;ui.title="Servicios que cuenta";ui.onchange=function(){var v=Math.round(Number(ui.value));if(v>0){s.u=v;save()}else ui.value=s.u};
    er.appendChild(ni);er.appendChild(pi);er.appendChild(ui);er.appendChild(db);g.appendChild(er)}
-  else{var b=el("button");b.appendChild(el("span","nm",s.n));b.appendChild(el("span","pr",m(s.p)));if(s.u>1)b.appendChild(el("span","nu","cuenta "+s.u+" servicios"));b.onclick=function(){addCut(s.n,s.p,s.u)};g.appendChild(b)}});
+  else{var b=el("button");b.appendChild(el("span","nm",s.n));b.appendChild(el("span","pr",s.pct?s.pct+"%":m(s.p)));if(s.pct)b.appendChild(el("span","nu","de lo que cobres"));else if(s.u>1)b.appendChild(el("span","nu","cuenta "+s.u+" servicios"));b.onclick=function(){if(s.pct)openSheet(s);else addCut(s.n,s.p,s.u)};g.appendChild(b)}});
  $("newp").hidden=!editing;$("hint").hidden=!editing;$("edit").textContent=editing?"Listo":"Editar servicios";
  var h=$("hoy");h.innerHTML="";var hy=today(S.log).reverse();
  if(!hy.length)h.appendChild(el("div","empty","Aún no hay servicios este día"));
  hy.forEach(function(x){
   var d=el("div","li"+(x.t===newT?" new":"")),sp=el("span");
-  sp.appendChild(el("small",0,hora(x.t)));sp.appendChild(el("b",0,x.n||"Corte"));sp.appendChild(document.createTextNode(" "+m(x.p)));
+  sp.appendChild(el("small",0,hora(x.t)));sp.appendChild(el("b",0,x.n||"Corte"));sp.appendChild(document.createTextNode(" "+m(x.p)+(x.ch?" (cobró "+m(x.ch)+")":"")));
   if(x.tip)sp.appendChild(el("span","t"," + "+m(x.tip)));
   d.appendChild(sp);
   var xb=el("button","x","✕");xb.setAttribute("aria-label","Borrar");
@@ -262,9 +291,60 @@ function renderBal(){
   var b=el("b",0,neg(bl));b.style.color=bl<0?"var(--rd)":"var(--tp)";r3.appendChild(sp);r3.appendChild(b);r3.style.cursor="pointer";r3.onclick=function(){sel=k;setView("hoy")};hs.appendChild(r3)});
 }
 
-function render(){renderSum();if(view==="hoy")renderHoy();else if(view==="gas")renderGas();else renderBal()}
-function setView(v){view=v;["hoy","gas","bal"].forEach(function(k){$("v-"+k).hidden=k!==v;$("t-"+k).classList.toggle("on",k===v)});render();window.scrollTo(0,0)}
-["hoy","gas","bal"].forEach(function(k){$("t-"+k).onclick=function(){setView(k)}});
+function render(){renderSum();if(view==="hoy")renderHoy();else if(view==="gas")renderGas();else if(view==="sem")renderSem();else renderBal()}
+
+var shS=null;
+function shCalc(){var v=Number($("sh-m").value)||0;$("sh-r").textContent=v>0?"Te toca "+m(Math.round(v*shS.pct/100))+" ("+shS.pct+"%)":""}
+function openSheet(s){shS=s;$("sh-t").textContent=s.n+" · "+s.pct+"%";$("sh-m").value="";
+ var c=$("sh-c");c.innerHTML="";
+ [200,220,250,270].forEach(function(v){var b=el("button","chip",m(v));b.onclick=function(){$("sh-m").value=v;shCalc()};c.appendChild(b)});
+ shCalc();$("sheet").hidden=false;setTimeout(function(){$("sh-m").focus()},60)}
+$("sh-m").oninput=shCalc;
+$("sh-x").onclick=function(){$("sheet").hidden=true};
+$("sheet").onclick=function(e){if(e.target===$("sheet"))$("sheet").hidden=true};
+$("sh-ok").onclick=function(){var v=Number($("sh-m").value);if(!(v>0)){$("sh-m").focus();return}
+ $("sheet").hidden=true;addCut(shS.n,Math.round(v*shS.pct/100),shS.u,v)};
+
+var wk=0;
+function wkStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+wk*7);return d}
+function weekData(){var st=wkStart(),en=new Date(st);en.setDate(en.getDate()+6);
+ var t0=st.getTime(),t1=new Date(en.getFullYear(),en.getMonth(),en.getDate()+1).getTime();
+ return{st:st,en:en,lg:S.log.filter(function(x){return x.t>=t0&&x.t<t1}),ex:S.exp.filter(function(x){return x.t>=t0&&x.t<t1})}}
+var TIPOS=[["Cortes",/corte/i],["Barbas",/barba/i],["Cejas",/ceja/i],["Grecas",/greca/i]];
+function cnt(lg,re){return lg.filter(function(x){return re.test(x.n||"Corte")}).length}
+function wkLabel(w){var f={day:"numeric",month:"short"};return w.st.toLocaleDateString("es-MX",f)+" – "+w.en.toLocaleDateString("es-MX",f)}
+function byServ(lg){var by={},ord=[];lg.forEach(function(x){var k=x.n||"Corte";if(!by[k]){by[k]={n:0,c:0};ord.push(k)}by[k].n++;by[k].c+=x.p});
+ ord.sort(function(a,b){return by[b].c-by[a].c});return{by:by,ord:ord}}
+function renderSem(){
+ var w=weekData(),lg=w.lg,com=sum(lg,"p"),tp=sum(lg,"tip"),gs=sum(w.ex,"a");
+ $("wl").textContent=(wk===0?"Esta semana · ":"")+wkLabel(w);
+ $("wn").disabled=wk>=0;$("wn").style.opacity=wk>=0?.3:1;
+ $("w-pay").textContent=m(com);$("w-sub").textContent=nsv(lg)+" servicios · "+lg.length+" clientes";
+ var tl=$("w-tp");tl.innerHTML="";
+ TIPOS.forEach(function(q){var d=el("div");d.appendChild(el("span",0,q[0]));d.appendChild(el("b",0,String(cnt(lg,q[1]))));tl.appendChild(d)});
+ var bs=byServ(lg),sv=$("w-svc");sv.innerHTML="";
+ if(!lg.length)sv.appendChild(el("div","empty","Sin servicios esta semana"));
+ bs.ord.forEach(function(k){var r=el("div","hd");r.appendChild(el("b",0,bs.by[k].n+" × "+k));r.appendChild(el("b",0,m(bs.by[k].c)));sv.appendChild(r)});
+ var dy=$("w-days");dy.innerHTML="";var now=Date.now();
+ for(var i=0;i<7;i++){(function(i){var d=new Date(w.st);d.setDate(d.getDate()+i);var k=dk(d.getTime()),ls=lg.filter(function(x){return dk(x.t)===k});
+  var r=el("div","hd"+(d.getTime()>now?" dim":"")),sp=el("span");
+  var nm=d.toLocaleDateString("es-MX",{weekday:"long",day:"numeric"});sp.appendChild(document.createTextNode(nm.charAt(0).toUpperCase()+nm.slice(1)));
+  sp.appendChild(document.createElement("br"));
+  sp.appendChild(el("em",0,ls.length?nsv(ls)+" servicios"+(sum(ls,"tip")?" · propinas "+m(sum(ls,"tip")):""):"Sin servicios"));
+  r.appendChild(sp);r.appendChild(el("b",0,m(sum(ls,"p"))));
+  r.style.cursor="pointer";r.onclick=function(){sel=k;setView("hoy")};dy.appendChild(r)})(i)}
+ $("w-c").textContent=m(com);$("w-t").textContent=m(tp);$("w-g").textContent=m(gs);
+ $("w-net").textContent="Comisiones + propinas − gastos = "+neg(com+tp-gs);
+}
+$("wp").onclick=function(){wk--;renderSem()};
+$("wn").onclick=function(){if(wk<0){wk++;renderSem()}};
+$("w-sh").onclick=function(){var w=weekData(),lg=w.lg,bs=byServ(lg);
+ var tx="Resumen de la semana ("+wkLabel(w)+")\nServicios: "+nsv(lg)+" ("+lg.length+" clientes)\n"+
+  TIPOS.map(function(q){return q[0]+": "+cnt(lg,q[1])}).join(" · ")+"\n\nDetalle:\n"+
+  bs.ord.map(function(k){return bs.by[k].n+" × "+k+" = "+m(bs.by[k].c)}).join("\n")+"\n\nTotal de comisiones: "+m(sum(lg,"p"));
+ if(navigator.share)navigator.share({text:tx}).catch(function(){copiar(tx)});else copiar(tx)};
+function setView(v){view=v;["hoy","gas","sem","bal"].forEach(function(k){$("v-"+k).hidden=k!==v;$("t-"+k).classList.toggle("on",k===v)});render();window.scrollTo(0,0)}
+["hoy","gas","sem","bal"].forEach(function(k){$("t-"+k).onclick=function(){setView(k)}});
 
 $("edit").onclick=function(){editing=!editing;renderHoy()};
 function bad(){toast("El texto no es un respaldo válido")}
@@ -276,7 +356,7 @@ $("rs").onclick=function(){var o;try{o=JSON.parse($("bt").value)}catch(e){bad();
  S.log.forEach(function(x){hv[x.t]=1});S.exp.forEach(function(x){he[x.t]=1});S.services.forEach(function(s){sn[s.n.toLowerCase()]=1});
  o.log.forEach(function(x){if(x&&x.t&&!hv[x.t]){S.log.push(x);a++}});
  (o.exp||[]).forEach(function(x){if(x&&x.t&&!he[x.t]){S.exp.push(x);a++}});
- (o.services||[]).forEach(function(s){if(s&&s.n&&s.p>0&&!sn[s.n.toLowerCase()])S.services.push(s)});
+ (o.services||[]).forEach(function(s){if(s&&s.n&&(s.p>0||s.pct>0)&&!sn[s.n.toLowerCase()])S.services.push(s)});
  S.log.sort(function(a,b){return a.t-b.t});S.exp.sort(function(a,b){return a.t-b.t});
  save();$("bt").value="";render();toast(a+" registros restaurados")};
 function shift(n){var p=sel.split("-"),k=dk(new Date(+p[0],+p[1]-1,+p[2]+n).getTime());if(k>dk(Date.now()))return;sel=k;render()}
@@ -284,7 +364,7 @@ $("dp").onclick=function(){shift(-1)};$("dn").onclick=function(){shift(1)};
 $("dpick").onchange=function(){if(this.value){sel=this.value;render()}};
 $("hy").onclick=function(){sel=dk(Date.now());render()};
 $("npb").onclick=function(){var p=Number($("np").value),n=$("nn").value.trim();
- if(n&&p>0){S.services.push({n:n,p:p,u:Math.max(1,Math.round(Number($("nu").value))||1)});save();$("nn").value="";$("np").value="";$("nu").value="1";renderHoy()}};
+ if(n&&p>0){var uu=Math.max(1,Math.round(Number($("nu").value))||1);S.services.push($("nk").value==="p"?{n:n,pct:Math.min(100,p),u:uu}:{n:n,p:p,u:uu});save();$("nn").value="";$("np").value="";$("nu").value="1";renderHoy()}};
 $("gb").onclick=function(){var a=Number($("gm").value);if(!(a>0)){$("gm").focus();return}
  var x={t:stamp(),c:cat,a:a,nt:$("gn").value.trim()};S.exp.push(x);$("gm").value="";$("gn").value="";newT=x.t;save();render();
  toast(cat+" "+m(a)+" anotado",function(){S.exp=S.exp.filter(function(y){return y!==x});save();render()})};
